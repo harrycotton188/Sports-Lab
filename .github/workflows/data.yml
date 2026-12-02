@@ -1,0 +1,17 @@
+name: Refresh data
+on:
+  workflow_dispatch:
+  schedule: [{cron: "0 6 * * 1"}]
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r f1/requirements.txt && python f1/build.py
+      # add one pair of lines like these for each new project
+      - run: |
+          git config user.name "github-actions" && git config user.email "actions@users.noreply.github.com"
+          git add f1/data/f1.json && (git diff --cached --quiet || git commit -m "Refresh data" && git push)
